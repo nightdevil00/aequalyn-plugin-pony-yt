@@ -126,7 +126,7 @@ def load_config():
         "make_subtitles": True,
         "whisper_model": "base",    # "tiny", "base", "small"
         "whisper_engine": "auto",   # "auto", "whisper-cli", "whisper"
-        "max_concurrent": 2,
+        "max_concurrent": 1,
         "notify": True
     }
     data = {}

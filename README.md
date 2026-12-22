@@ -48,6 +48,20 @@ panel look, plus `download_dir`/`audio_dir` — kept under `~/Videos` and
 `~/Music` — `max_concurrent` and `default_format`). Jobs and history are in
 `state.json` beside it.
 
+One download runs at a time by default. Behind the wall the plugin has a
+512 MiB memory budget, and a download's yt-dlp + ffmpeg peak inside it:
+big merges can trip the budget, which restarts the plugin and fails the
+job. Two cures: keep one download at a time (the default), or raise this
+plugin's budget in `~/.config/aequalyn/watchdog.json`:
+
+```json
+{ "pluginRamMbById": { "pony-yt": 1536 } }
+```
+
+then restart the watchdog (`aequalyn-watchdog restart pony-yt` is not
+enough for a config change: `aequalyn-watchdog stop` + `start`, or a
+re-login).
+
 ## Credits
 
 Ported from [OmaPony](https://github.com/tonythesuperpony/omapony) by

@@ -7,7 +7,7 @@
   "group": "background",
   "keys": "",
   "about": "Download video and audio with yt-dlp from the bar: queue, playlists, history and offline Whisper subtitles. Runs boxed, behind its wall.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repo": "https://github.com/nightdevil00/aequalyn-plugin-pony-yt",
   "slot": {
     "width": 36

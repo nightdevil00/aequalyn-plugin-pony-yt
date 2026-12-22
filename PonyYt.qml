@@ -24,7 +24,7 @@ Item {
         const c = {
             download_dir: "~/Videos/PonyYT", audio_dir: "~/Music/PonyYT",
             default_format: "video", auto_transcribe: false, make_subtitles: true,
-            whisper_model: "base", max_concurrent: 2, notify: true, panelFollowBar: true
+            whisper_model: "base", max_concurrent: 1, notify: true, panelFollowBar: true
         }
         const v = settingsStore.values || {}
         for (const k in c) if (v[k] !== undefined) c[k] = v[k]
