@@ -34,6 +34,7 @@ import re
 import json
 import time
 import shutil
+import socket
 import fcntl
 import urllib.parse
 import urllib.request
@@ -1275,6 +1276,46 @@ def cmd_clear_history(args):
     print(json.dumps({"status": "cleared"}))
 
 
+def private_bus_env():
+    """Environment with a private D-Bus daemon of our own, or the inherited one.
+
+    Behind the wall the session bus reaches only notifications, so a Gtk
+    file manager cannot even register its application name and dies before
+    opening a window (xdg-open then falls back to a terminal browser).
+    A tiny private daemon on a socket in our own state folder gives it a
+    bus it may register on; outside the wall the same daemon is harmless."""
+    env = dict(os.environ)
+    daemon = find_tool("dbus-daemon")
+    sock = STATE_DIR / "bus.sock"
+    if not daemon or len(str(sock)) > 100:
+        return env
+    try:
+        if sock.exists():
+            probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            probe.settimeout(0.3)
+            try:
+                probe.connect(str(sock))
+                probe.close()
+                env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={sock}"
+                return env
+            except OSError:
+                probe.close()
+                sock.unlink()
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        res = subprocess.run([daemon, "--session", f"--address=unix:path={sock}", "--fork"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        if res.returncode == 0 and sock.exists():
+            env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={sock}"
+    except Exception:
+        pass
+    return env
+
+
+def open_detached(argv, env):
+    subprocess.Popen(argv, start_new_session=True, env=env,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+
+
 def cmd_open(args):
     """Open downloaded file or directory with default application"""
     path = args.path
@@ -1282,7 +1323,7 @@ def cmd_open(args):
         return
     opener = find_tool("xdg-open")
     if opener:
-        subprocess.Popen([opener, path], start_new_session=True)
+        open_detached([opener, path], private_bus_env())
 
 
 def cmd_open_dir(args):
@@ -1294,9 +1335,19 @@ def cmd_open_dir(args):
     if p.is_file() or (not p.exists() and p.suffix):
         p = p.parent
     p.mkdir(parents=True, exist_ok=True)
+    # Behind the wall xdg-open cannot reach the file manager (its D-Bus
+    # activation is notifications-only there, and the user's mimeapps.list
+    # is not visible), so it falls back to a terminal. Start a known file
+    # manager directly, on the private bus above, instead.
+    env = private_bus_env()
+    for fm in ("nautilus", "dolphin", "nemo", "thunar", "pcmanfm", "caja"):
+        prog = find_tool(fm)
+        if prog:
+            open_detached([prog, str(p)], env)
+            return
     opener = find_tool("xdg-open")
     if opener:
-        subprocess.Popen([opener, str(p)], start_new_session=True)
+        open_detached([opener, str(p)], env)
 
 
 def cmd_status(args):
