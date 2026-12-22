@@ -1078,8 +1078,8 @@ Item {
                                 wrapMode: Text.Wrap
                                 text: "Video goes to " + (root.deps.download_dir || root.cfg.download_dir)
                                       + ". Audio goes to " + (root.deps.audio_dir || root.cfg.audio_dir)
-                                      + ". Up to " + (root.deps.max_concurrent || root.cfg.max_concurrent)
-                                      + " downloads at once. Right-click the horse on the bar to grab the link in your selection or clipboard; middle-click opens the download folder."
+                                      + ". " + (root.deps.max_concurrent || root.cfg.max_concurrent) + " download"
+                                      + ((root.deps.max_concurrent || root.cfg.max_concurrent) === 1 ? "" : "s") + " at a time. Right-click the horse on the bar to grab the link in your selection or clipboard; middle-click opens the download folder."
                                 color: Cc.theme.textMuted
                                 font.family: Cc.sans; font.pixelSize: 11
                             }
