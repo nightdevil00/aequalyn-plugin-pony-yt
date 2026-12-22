@@ -1,0 +1,39 @@
+{
+  "id": "pony-yt",
+  "label": "Pony YT",
+  "entry": "PonyYt.qml",
+  "widget": "BarWidget.qml",
+  "icon": "",
+  "group": "background",
+  "keys": "",
+  "about": "Download video and audio with yt-dlp from the bar: queue, playlists, history and offline Whisper subtitles. Runs boxed, behind its wall.",
+  "version": "1.0.0",
+  "repo": "https://github.com/nightdevil00/aequalyn-plugin-pony-yt",
+  "slot": {
+    "width": 36
+  },
+  "needs": {
+    "network": true,
+    "notify": true,
+    "files": [
+      "~/Videos:write",
+      "~/Music:write"
+    ]
+  },
+  "needsRoot": [
+    {
+      "id": "install-yt-dlp",
+      "label": "Install yt-dlp and ffmpeg",
+      "about": "Pony YT downloads with yt-dlp and merges or extracts audio with ffmpeg. Installs both with pacman; nothing runs until you approve it in the window.",
+      "command": [
+        "pacman",
+        "-S",
+        "--needed",
+        "--noconfirm",
+        "--",
+        "yt-dlp",
+        "ffmpeg"
+      ]
+    }
+  ]
+}
